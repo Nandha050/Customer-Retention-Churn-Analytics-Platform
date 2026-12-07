@@ -1,6 +1,20 @@
-# Agentic Customer Retention Backend
+# Customer Retention & Churn Analytics Platform
 
-The existing XGBoost model scores each valid customer from CSV or Excel. Operators can investigate a specific prediction, review evidence and TreeSHAP factors, propose actions, and track outcomes. Approvers authorize actions separately from operators in the generated development setup.
+A full-stack customer retention application that turns churn predictions into reviewable, evidence-backed follow-up workflows. Import customer data, score churn risk with the bundled XGBoost model, investigate individual customers using model explanations and operational evidence, and prepare retention actions for human approval. The React workspace provides portfolio, import, investigation, action-center, and reporting screens; the FastAPI service exposes the corresponding API, backed by PostgreSQL.
+
+## Application features
+
+- **Customer data imports:** Upload CSV or Excel workbooks, map source columns, preview validation results, and identify invalid rows before scoring.
+- **Churn scoring and portfolio:** Run durable background scoring jobs, browse the latest customer risk scores, filter by churn/stay classification, and review prediction history.
+- **Evidence-backed investigations:** Ingest support, billing, usage, and feedback evidence; review signed TreeSHAP feature contributions alongside cited records. Investigations distinguish supported hypotheses from insufficient evidence.
+- **Retention planning and controls:** Generate policy-based action proposals linked to evidence. Separate operator and approver roles, consent references for sensitive actions, audit decisions, and execute internal follow-up tasks. External actions are simulations, not live customer contact or account changes.
+- **Outcome tracking and reports:** Record action resolution and observed customer outcomes, and review portfolio classifications and recorded outcomes. Incremental retention impact is not currently measured.
+- **Tenant-aware API and operations:** Authenticate with bearer tokens and role checks, scope records by tenant, process retryable idempotent jobs, and run migrations through Alembic.
+- **Optional local voice workflow:** Support an opt-in English browser conversation with local transcription, response generation, and speech synthesis. Operators review and select grounded feedback before it is saved. See [Local voice setup](VOICE_SETUP.md).
+
+**Technology:** Python, FastAPI, XGBoost, scikit-learn, PostgreSQL, SQLAlchemy, Alembic, React, TypeScript, Playwright, and Docker Compose.
+
+The bundled model's documented frozen holdout results are **0.837 ROC-AUC**, **0.667 average precision**, and **0.620 F1**. These are historical offline evaluation metrics, not production or measured retention results.
 
 ## Start locally
 
