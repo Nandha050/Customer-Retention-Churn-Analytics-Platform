@@ -1,0 +1,3 @@
+customerID,source,source_id,occurred_at,category,description
+CUST-001,support,SAMPLE-TICKET,2026-11-01T00:00:00Z,unresolved_ticket,Synthetic example ticket remains open.
+CUST-002,billing,SAMPLE-BILL,2026-11-01T00:00:00Z,disputed_charge,Synthetic example billing dispute is being reviewed.

@@ -1,0 +1,9 @@
+.env
+.venv/
+.venv-backend/
+.venv-voice/
+.voice/
+__pycache__/
+.pytest_cache/
+*.sqlite
+/.npm-cache/

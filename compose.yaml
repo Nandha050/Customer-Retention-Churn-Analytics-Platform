@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: retention
+      POSTGRES_DB: retention
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retention -d retention"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://retention:${POSTGRES_PASSWORD}@db:5432/retention
+      CHURN_API_KEYS: ${CHURN_API_KEYS}
+      CHURN_TENANT_ACTIONS: ${CHURN_TENANT_ACTIONS}
+      CHURN_CORS_ORIGINS: ${CHURN_CORS_ORIGINS:-http://localhost:5173}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  postgres_data:

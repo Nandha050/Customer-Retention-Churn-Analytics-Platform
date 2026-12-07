@@ -1,0 +1,5 @@
+Model,Features,CV AUC,AUC Std,CV AP
+Reduced Model,10,0.8493,0.0113,0.6721
+Full Model,19,0.8491,0.012,0.6725
+Compact Model,6,0.8429,0.0132,0.6543
+Minimal Model,3,0.8374,0.0077,0.6265

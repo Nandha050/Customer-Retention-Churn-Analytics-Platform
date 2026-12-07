@@ -1,0 +1,1482 @@
+{
+  "info": {
+    "name": "Customer Retention Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Set baseUrl, operatorToken and approverToken in Variables. Keep tokens in local values. Run folders in order and poll async jobs before continuing. IDs are captured from successful responses. Saved responses are examples. Use new idempotency keys for a fresh job rather than replaying an existing one."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{operatorToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "operatorToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "approverToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "datasetId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scoreJobId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "customerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "secondCustomerId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "investigationJobId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "investigationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "planId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "actionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "rejectActionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "scoreKey",
+      "value": "postman-score-1",
+      "type": "string"
+    },
+    {
+      "key": "investigationKey",
+      "value": "postman-investigate-1",
+      "type": "string"
+    },
+    {
+      "key": "bulkKey",
+      "value": "postman-bulk-1",
+      "type": "string"
+    },
+    {
+      "key": "executeKey",
+      "value": "postman-execute-1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Check the server",
+      "item": [
+        {
+          "name": "Home",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/",
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"message\": \"Customer Churn Prediction API\",\n  \"status\": \"running\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/health",
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": \"healthy\",\n  \"model_loaded\": true,\n  \"model_name\": \"XGBoost\",\n  \"threshold\": 0.37,\n  \"features\": 10\n}"
+            }
+          ]
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ready",
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/ready",
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"status\": \"ready\"\n}"
+            },
+            {
+              "name": "503 Service Unavailable",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/ready",
+                "description": "",
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "status": "Service Unavailable",
+              "code": 503,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"detail\": \"Model or database unavailable\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Predict one customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/predict",
+            "description": "Send the ten model features as JSON. This endpoint returns the score without storing it.",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Contract\": \"Month-to-month\",\n  \"tenure\": 3,\n  \"InternetService\": \"Fiber optic\",\n  \"MonthlyCharges\": 89.5,\n  \"OnlineSecurity\": \"No\",\n  \"TotalCharges\": 268.5,\n  \"MultipleLines\": \"Yes\",\n  \"PaymentMethod\": \"Electronic check\",\n  \"TechSupport\": \"No\",\n  \"PaperlessBilling\": \"Yes\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/predict",
+                "description": "Send the ten model features as JSON. This endpoint returns the score without storing it.",
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"Contract\": \"Month-to-month\",\n  \"tenure\": 3,\n  \"InternetService\": \"Fiber optic\",\n  \"MonthlyCharges\": 89.5,\n  \"OnlineSecurity\": \"No\",\n  \"TotalCharges\": 268.5,\n  \"MultipleLines\": \"Yes\",\n  \"PaymentMethod\": \"Electronic check\",\n  \"TechSupport\": \"No\",\n  \"PaperlessBilling\": \"Yes\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"churn_probability\": 0.7913,\n  \"churn_prediction\": 1,\n  \"prediction_label\": \"Likely to Churn\",\n  \"threshold\": 0.37,\n  \"model_name\": \"XGBoost\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Model info",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/model/info",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/model/info",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"model\": \"XGBoost\",\n  \"version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\",\n  \"threshold\": 0.37,\n  \"features\": [\n    \"Contract\",\n    \"tenure\",\n    \"InternetService\",\n    \"MonthlyCharges\",\n    \"OnlineSecurity\",\n    \"TotalCharges\",\n    \"MultipleLines\",\n    \"PaymentMethod\",\n    \"TechSupport\",\n    \"PaperlessBilling\"\n  ],\n  \"categories\": {\n    \"Contract\": [\n      \"Month-to-month\",\n      \"One year\",\n      \"Two year\"\n    ],\n    \"InternetService\": [\n      \"DSL\",\n      \"Fiber optic\",\n      \"No\"\n    ],\n    \"OnlineSecurity\": [\n      \"No\",\n      \"No internet service\",\n      \"Yes\"\n    ],\n    \"MultipleLines\": [\n      \"No\",\n      \"No phone service\",\n      \"Yes\"\n    ],\n    \"PaymentMethod\": [\n      \"Bank transfer (automatic)\",\n      \"Credit card (automatic)\",\n      \"Electronic check\",\n      \"Mailed check\"\n    ],\n    \"TechSupport\": [\n      \"No\",\n      \"No internet service\",\n      \"Yes\"\n    ],\n    \"PaperlessBilling\": [\n      \"No\",\n      \"Yes\"\n    ]\n  },\n  \"classes\": {\n    \"0\": \"stay\",\n    \"1\": \"churn\"\n  }\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/model/info",
+                "description": ""
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"detail\": \"Valid bearer token required\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Batch scoring",
+      "item": [
+        {
+          "name": "Upload customers",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/datasets/upload",
+            "description": "In Body > form-data, choose File and select examples/customers.csv or customers.xlsx. Postman sets the multipart Content-Type.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "examples/customers.csv"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/datasets/upload",
+                "description": "In Body > form-data, choose File and select examples/customers.csv or customers.xlsx. Postman sets the multipart Content-Type.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "examples/customers.csv"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-dataset-id\",\n  \"filename\": \"customers.csv\",\n  \"revision\": 1,\n  \"headers\": [\n    \"customerID\",\n    \"Contract\",\n    \"tenure\",\n    \"InternetService\",\n    \"MonthlyCharges\",\n    \"OnlineSecurity\",\n    \"TotalCharges\",\n    \"MultipleLines\",\n    \"PaymentMethod\",\n    \"TechSupport\",\n    \"PaperlessBilling\"\n  ],\n  \"mapping\": {\n    \"customerID\": \"customerID\",\n    \"Contract\": \"Contract\",\n    \"tenure\": \"tenure\",\n    \"InternetService\": \"InternetService\",\n    \"MonthlyCharges\": \"MonthlyCharges\",\n    \"OnlineSecurity\": \"OnlineSecurity\",\n    \"TotalCharges\": \"TotalCharges\",\n    \"MultipleLines\": \"MultipleLines\",\n    \"PaymentMethod\": \"PaymentMethod\",\n    \"TechSupport\": \"TechSupport\",\n    \"PaperlessBilling\": \"PaperlessBilling\"\n  },\n  \"rows\": 4,\n  \"status\": \"validated\",\n  \"valid\": 3,\n  \"invalid\": 1,\n  \"errors\": [\n    {\n      \"row\": 5,\n      \"customerID\": \"CUST-INVALID\",\n      \"reason\": \"Unknown category in Contract\"\n    }\n  ],\n  \"preview\": [\n    {\n      \"row\": 2,\n      \"customerID\": \"CUST-001\",\n      \"attributes\": {\n        \"Contract\": \"Month-to-month\",\n        \"tenure\": 3,\n        \"InternetService\": \"Fiber optic\",\n        \"MonthlyCharges\": 89.5,\n        \"OnlineSecurity\": \"No\",\n        \"TotalCharges\": 268.5,\n        \"MultipleLines\": \"Yes\",\n        \"PaymentMethod\": \"Electronic check\",\n        \"TechSupport\": \"No\",\n        \"PaperlessBilling\": \"Yes\"\n      }\n    }\n  ]\n}"
+            },
+            {
+              "name": "422 Unprocessable Entity",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/datasets/upload",
+                "description": "In Body > form-data, choose File and select examples/customers.csv or customers.xlsx. Postman sets the multipart Content-Type.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "examples/customers.csv"
+                    }
+                  ]
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"detail\": \"Malformed upload or invalid headers\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('datasetId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Map columns (optional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/datasets/{{datasetId}}/map",
+            "description": "JSON keys are the required target fields. Values are the actual source column headers.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerID\": \"customerID\",\n  \"Contract\": \"Contract\",\n  \"tenure\": \"tenure\",\n  \"InternetService\": \"InternetService\",\n  \"MonthlyCharges\": \"MonthlyCharges\",\n  \"OnlineSecurity\": \"OnlineSecurity\",\n  \"TotalCharges\": \"TotalCharges\",\n  \"MultipleLines\": \"MultipleLines\",\n  \"PaymentMethod\": \"PaymentMethod\",\n  \"TechSupport\": \"TechSupport\",\n  \"PaperlessBilling\": \"PaperlessBilling\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/datasets/{{datasetId}}/map",
+                "description": "JSON keys are the required target fields. Values are the actual source column headers.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customerID\": \"customerID\",\n  \"Contract\": \"Contract\",\n  \"tenure\": \"tenure\",\n  \"InternetService\": \"InternetService\",\n  \"MonthlyCharges\": \"MonthlyCharges\",\n  \"OnlineSecurity\": \"OnlineSecurity\",\n  \"TotalCharges\": \"TotalCharges\",\n  \"MultipleLines\": \"MultipleLines\",\n  \"PaymentMethod\": \"PaymentMethod\",\n  \"TechSupport\": \"TechSupport\",\n  \"PaperlessBilling\": \"PaperlessBilling\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-dataset-id\",\n  \"filename\": \"customers.csv\",\n  \"revision\": 1,\n  \"headers\": [\n    \"customerID\",\n    \"Contract\",\n    \"tenure\",\n    \"InternetService\",\n    \"MonthlyCharges\",\n    \"OnlineSecurity\",\n    \"TotalCharges\",\n    \"MultipleLines\",\n    \"PaymentMethod\",\n    \"TechSupport\",\n    \"PaperlessBilling\"\n  ],\n  \"mapping\": {\n    \"customerID\": \"customerID\",\n    \"Contract\": \"Contract\",\n    \"tenure\": \"tenure\",\n    \"InternetService\": \"InternetService\",\n    \"MonthlyCharges\": \"MonthlyCharges\",\n    \"OnlineSecurity\": \"OnlineSecurity\",\n    \"TotalCharges\": \"TotalCharges\",\n    \"MultipleLines\": \"MultipleLines\",\n    \"PaymentMethod\": \"PaymentMethod\",\n    \"TechSupport\": \"TechSupport\",\n    \"PaperlessBilling\": \"PaperlessBilling\"\n  },\n  \"rows\": 4,\n  \"status\": \"validated\",\n  \"valid\": 3,\n  \"invalid\": 1,\n  \"errors\": [\n    {\n      \"row\": 5,\n      \"customerID\": \"CUST-INVALID\",\n      \"reason\": \"Unknown category in Contract\"\n    }\n  ],\n  \"preview\": [\n    {\n      \"row\": 2,\n      \"customerID\": \"CUST-001\",\n      \"attributes\": {\n        \"Contract\": \"Month-to-month\",\n        \"tenure\": 3,\n        \"InternetService\": \"Fiber optic\",\n        \"MonthlyCharges\": 89.5,\n        \"OnlineSecurity\": \"No\",\n        \"TotalCharges\": 268.5,\n        \"MultipleLines\": \"Yes\",\n        \"PaymentMethod\": \"Electronic check\",\n        \"TechSupport\": \"No\",\n        \"PaperlessBilling\": \"Yes\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Start scoring",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{scoreKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/datasets/{{datasetId}}/score",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "202 Accepted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{scoreKey}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/datasets/{{datasetId}}/score",
+                "description": ""
+              },
+              "status": "Accepted",
+              "code": 202,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-score-job-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"kind\": \"score\",\n  \"target\": \"example-dataset-id\",\n  \"key\": \"postman-score-1\",\n  \"status\": \"queued\",\n  \"payload\": {\n    \"mapping\": {\n      \"customerID\": \"customerID\",\n      \"Contract\": \"Contract\",\n      \"tenure\": \"tenure\",\n      \"InternetService\": \"InternetService\",\n      \"MonthlyCharges\": \"MonthlyCharges\",\n      \"OnlineSecurity\": \"OnlineSecurity\",\n      \"TotalCharges\": \"TotalCharges\",\n      \"MultipleLines\": \"MultipleLines\",\n      \"PaymentMethod\": \"PaymentMethod\",\n      \"TechSupport\": \"TechSupport\",\n      \"PaperlessBilling\": \"PaperlessBilling\"\n    },\n    \"revision\": 1,\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\"\n  },\n  \"result\": {},\n  \"attempts\": 0\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('scoreJobId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll scoring job",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/jobs/{{scoreJobId}}",
+            "description": "Repeat until completed, partial_completed, validation_failed or failed. A running job can include progress counts."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/jobs/{{scoreJobId}}",
+                "description": "Repeat until completed, partial_completed, validation_failed or failed. A running job can include progress counts."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-score-job-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"kind\": \"score\",\n  \"target\": \"example-dataset-id\",\n  \"key\": \"postman-score-1\",\n  \"status\": \"partial_completed\",\n  \"payload\": {\n    \"mapping\": {\n      \"customerID\": \"customerID\",\n      \"Contract\": \"Contract\",\n      \"tenure\": \"tenure\",\n      \"InternetService\": \"InternetService\",\n      \"MonthlyCharges\": \"MonthlyCharges\",\n      \"OnlineSecurity\": \"OnlineSecurity\",\n      \"TotalCharges\": \"TotalCharges\",\n      \"MultipleLines\": \"MultipleLines\",\n      \"PaymentMethod\": \"PaymentMethod\",\n      \"TechSupport\": \"TechSupport\",\n      \"PaperlessBilling\": \"PaperlessBilling\"\n    },\n    \"revision\": 1,\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\"\n  },\n  \"result\": {\n    \"total\": 4,\n    \"scored\": 3,\n    \"invalid\": 1,\n    \"errors\": [\n      {\n        \"row\": 5,\n        \"customerID\": \"CUST-INVALID\",\n        \"reason\": \"Unknown category in Contract\"\n      }\n    ]\n  },\n  \"attempts\": 1\n}"
+            }
+          ]
+        },
+        {
+          "name": "Job predictions (JSON)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/jobs/{{scoreJobId}}/predictions?limit=100&offset=0",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/jobs/{{scoreJobId}}/predictions?limit=100&offset=0",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"example-prediction-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"customer_id\": \"example-customer-id\",\n    \"snapshot_id\": \"example-snapshot-id\",\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\",\n    \"probability\": 0.7912823557853699,\n    \"prediction\": 1,\n    \"threshold\": 0.37,\n    \"row_number\": 2,\n    \"external_id\": \"CUST-001\"\n  }\n]"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data[0]?.customer_id) pm.collectionVariables.set('customerId', data[0]?.customer_id);",
+                  "  if (data[1]?.customer_id) pm.collectionVariables.set('secondCustomerId', data[1]?.customer_id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Job predictions (CSV)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/jobs/{{scoreJobId}}/predictions?format=csv",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/jobs/{{scoreJobId}}/predictions?format=csv",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "text/csv"
+                }
+              ],
+              "_postman_previewlanguage": "text",
+              "body": "row_number,external_id,customer_id,probability,prediction,threshold,model_version,created_at\r\n2,CUST-001,example-customer-id,0.79128236,1,0.37,93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21,2026-11-21T00:00:00.000000+00:00\r\n"
+            }
+          ]
+        },
+        {
+          "name": "List customers by risk",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/customers?sort=-risk&limit=100&offset=0",
+            "description": "Add prediction=churn or prediction=stay to filter."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/customers?sort=-risk&limit=100&offset=0",
+                "description": "Add prediction=churn or prediction=stay to filter."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"example-prediction-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"customer_id\": \"example-customer-id\",\n    \"snapshot_id\": \"example-snapshot-id\",\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\",\n    \"probability\": 0.7912823557853699,\n    \"prediction\": 1,\n    \"threshold\": 0.37,\n    \"external_id\": \"CUST-001\",\n    \"rank\": 1\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Customer details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/customers/{{customerId}}",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/customers/{{customerId}}",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-customer-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"external_id\": \"CUST-001\",\n  \"latest_prediction\": {\n    \"id\": \"example-prediction-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"customer_id\": \"example-customer-id\",\n    \"snapshot_id\": \"example-snapshot-id\",\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\",\n    \"probability\": 0.7912823557853699,\n    \"prediction\": 1,\n    \"threshold\": 0.37\n  },\n  \"profile\": {\n    \"id\": \"example-snapshot-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"customer_id\": \"example-customer-id\",\n    \"dataset_id\": \"example-dataset-id\",\n    \"job_id\": \"example-score-job-id\",\n    \"row_number\": 2,\n    \"attributes\": {\n      \"Contract\": \"Month-to-month\",\n      \"tenure\": 3,\n      \"InternetService\": \"Fiber optic\",\n      \"MonthlyCharges\": 89.5,\n      \"OnlineSecurity\": \"No\",\n      \"TotalCharges\": 268.5,\n      \"MultipleLines\": \"Yes\",\n      \"PaymentMethod\": \"Electronic check\",\n      \"TechSupport\": \"No\",\n      \"PaperlessBilling\": \"Yes\"\n    }\n  },\n  \"evidence_count\": 0,\n  \"investigations\": [],\n  \"plan_actions\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Customer prediction history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/predictions?limit=100&offset=0",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/predictions?limit=100&offset=0",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"example-prediction-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"customer_id\": \"example-customer-id\",\n    \"snapshot_id\": \"example-snapshot-id\",\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\",\n    \"probability\": 0.7912823557853699,\n    \"prediction\": 1,\n    \"threshold\": 0.37\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Evidence and investigations",
+      "item": [
+        {
+          "name": "Upload evidence (optional)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/evidence/upload",
+            "description": "Select examples/evidence.csv in Body > form-data. Use an occurred_at timestamp within the past 180 days for the investigation to include it.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "examples/evidence.csv"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/evidence/upload",
+                "description": "Select examples/evidence.csv in Body > form-data. Use an occurred_at timestamp within the past 180 days for the investigation to include it.",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "examples/evidence.csv"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"evidence_ids\": [\n    \"example-evidence-id\"\n  ],\n  \"errors\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Start investigation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{investigationKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/investigations",
+            "description": "Omit prediction_id to investigate the latest customer prediction.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sources\": [\n    \"support\",\n    \"billing\",\n    \"usage\",\n    \"feedback\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "202 Accepted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{investigationKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/customers/{{customerId}}/investigations",
+                "description": "Omit prediction_id to investigate the latest customer prediction.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sources\": [\n    \"support\",\n    \"billing\",\n    \"usage\",\n    \"feedback\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-investigation-job-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"kind\": \"investigate\",\n  \"target\": \"example-customer-id\",\n  \"key\": \"postman-investigate-1\",\n  \"status\": \"queued\",\n  \"payload\": {\n    \"prediction_id\": \"example-prediction-id\",\n    \"sources\": [\n      \"billing\",\n      \"feedback\",\n      \"support\",\n      \"usage\"\n    ]\n  },\n  \"result\": {},\n  \"attempts\": 0\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('investigationJobId', data.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll investigation job",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/jobs/{{investigationJobId}}",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/jobs/{{investigationJobId}}",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-investigation-job-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"kind\": \"investigate\",\n  \"target\": \"example-customer-id\",\n  \"key\": \"postman-investigate-1\",\n  \"status\": \"completed\",\n  \"payload\": {\n    \"prediction_id\": \"example-prediction-id\",\n    \"sources\": [\n      \"billing\",\n      \"feedback\",\n      \"support\",\n      \"usage\"\n    ]\n  },\n  \"result\": {\n    \"investigation_id\": \"example-investigation-id\"\n  },\n  \"attempts\": 1\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.result?.investigation_id) pm.collectionVariables.set('investigationId', data.result?.investigation_id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read investigation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/investigations/{{investigationId}}",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/investigations/{{investigationId}}",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-investigation-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"customer_id\": \"example-customer-id\",\n  \"prediction_id\": \"example-prediction-id\",\n  \"job_id\": \"example-investigation-job-id\",\n  \"report\": {\n    \"shap\": {\n      \"units\": \"log_odds\",\n      \"base_value\": -1.0472862720489502,\n      \"reconstructed_probability\": 0.7912822911230147,\n      \"factors\": [\n        {\n          \"feature\": \"Contract\",\n          \"value\": \"Month-to-month\",\n          \"contribution\": 0.52437973767519,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"tenure\",\n          \"value\": 3,\n          \"contribution\": 0.47842302918434143,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"InternetService\",\n          \"value\": \"Fiber optic\",\n          \"contribution\": 0.26351124444045126,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"OnlineSecurity\",\n          \"value\": \"No\",\n          \"contribution\": 0.24019330518785864,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"PaymentMethod\",\n          \"value\": \"Electronic check\",\n          \"contribution\": 0.20036834478378296,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"MonthlyCharges\",\n          \"value\": 89.5,\n          \"contribution\": 0.14931556582450867,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"MultipleLines\",\n          \"value\": \"Yes\",\n          \"contribution\": 0.14743359270505607,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"TechSupport\",\n          \"value\": \"No\",\n          \"contribution\": 0.13615895807743073,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"PaperlessBilling\",\n          \"value\": \"Yes\",\n          \"contribution\": 0.12852148711681366,\n          \"status\": \"model_indicator\"\n        },\n        {\n          \"feature\": \"TotalCharges\",\n          \"value\": 268.5,\n          \"contribution\": 0.11165318638086319,\n          \"status\": \"model_indicator\"\n        }\n      ]\n    },\n    \"model_version\": \"93d920adb98995c8cb2cc63eef38d1a4ad954a39e4e20c651335044f12cd8e21\",\n    \"provider\": \"deterministic-v1\",\n    \"prompt_version\": \"evidence-priority-v1\",\n    \"evidence\": [],\n    \"hypotheses\": [\n      {\n        \"status\": \"insufficient_evidence\",\n        \"source\": null,\n        \"category\": null,\n        \"rationale\": \"Available records leave the root cause unverified.\",\n        \"evidence_ids\": []\n      }\n    ],\n    \"root_cause\": \"unverified\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Bulk investigations (optional)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{bulkKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/investigations/bulk",
+            "description": "The API returns one job per distinct customer. Use the job IDs in the status endpoint.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer_ids\": [\n    \"{{customerId}}\",\n    \"{{secondCustomerId}}\"\n  ],\n  \"sources\": [\n    \"support\",\n    \"billing\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "202 Accepted",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{bulkKey}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/investigations/bulk",
+                "description": "The API returns one job per distinct customer. Use the job IDs in the status endpoint.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"customer_ids\": [\n    \"{{customerId}}\",\n    \"{{secondCustomerId}}\"\n  ],\n  \"sources\": [\n    \"support\",\n    \"billing\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Accepted",
+              "code": 202,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"example-investigation-job-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"kind\": \"investigate\",\n    \"target\": \"example-customer-id\",\n    \"key\": \"postman-bulk-1\",\n    \"status\": \"queued\",\n    \"payload\": {\n      \"prediction_id\": \"example-prediction-id\",\n      \"sources\": [\n        \"billing\",\n        \"feedback\",\n        \"support\",\n        \"usage\"\n      ]\n    },\n    \"result\": {},\n    \"attempts\": 0\n  }\n]"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Plan, approve, and execute",
+      "item": [
+        {
+          "name": "Create a retention plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/investigations/{{investigationId}}/retention-plan",
+            "description": "Set revise to true for a new revision. An optional requested_action such as email_draft requires an explicit tenant policy entry to approve.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"revise\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/investigations/{{investigationId}}/retention-plan",
+                "description": "Set revise to true for a new revision. An optional requested_action such as email_draft requires an explicit tenant policy entry to approve.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"revise\": false\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-plan-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"investigation_id\": \"example-investigation-id\",\n  \"policy_version\": \"retention-v1\",\n  \"revision\": 1,\n  \"actions\": [\n    {\n      \"id\": \"example-action-id\",\n      \"tenant_id\": \"demo\",\n      \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n      \"plan_id\": \"example-plan-id\",\n      \"status\": \"awaiting_approval\",\n      \"proposal\": {\n        \"type\": \"onboarding_help\",\n        \"owner\": \"success\",\n        \"urgency\": \"normal\",\n        \"rationale\": \"Review onboarding status with the account team and identify any outstanding setup needs.\",\n        \"evidence_ids\": [],\n        \"eligible\": true,\n        \"approval_required\": true,\n        \"consent_required\": false,\n        \"projected_cost\": 0,\n        \"mode\": \"internal\"\n      }\n    }\n  ]\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.id) pm.collectionVariables.set('planId', data.id);",
+                  "  if (data.actions?.find(a => a.proposal.mode === 'internal')?.id) pm.collectionVariables.set('actionId', data.actions?.find(a => a.proposal.mode === 'internal')?.id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Read plan",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/plans/{{planId}}",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/plans/{{planId}}",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-plan-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"investigation_id\": \"example-investigation-id\",\n  \"policy_version\": \"retention-v1\",\n  \"revision\": 1,\n  \"actions\": [\n    {\n      \"id\": \"example-action-id\",\n      \"tenant_id\": \"demo\",\n      \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n      \"plan_id\": \"example-plan-id\",\n      \"status\": \"awaiting_approval\",\n      \"proposal\": {\n        \"type\": \"onboarding_help\",\n        \"owner\": \"success\",\n        \"urgency\": \"normal\",\n        \"rationale\": \"Review onboarding status with the account team and identify any outstanding setup needs.\",\n        \"evidence_ids\": [],\n        \"eligible\": true,\n        \"approval_required\": true,\n        \"consent_required\": false,\n        \"projected_cost\": 0,\n        \"mode\": \"internal\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Approve an internal action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/approve",
+            "description": "For an eligible external mock action, supply a consent_reference string in this JSON body.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{approverToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/approve",
+                "description": "For an eligible external mock action, supply a consent_reference string in this JSON body.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{approverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-action-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"plan_id\": \"example-plan-id\",\n  \"status\": \"approved\",\n  \"proposal\": {\n    \"type\": \"onboarding_help\",\n    \"owner\": \"success\",\n    \"urgency\": \"normal\",\n    \"rationale\": \"Review onboarding status with the account team and identify any outstanding setup needs.\",\n    \"evidence_ids\": [],\n    \"eligible\": true,\n    \"approval_required\": true,\n    \"consent_required\": false,\n    \"projected_cost\": 0,\n    \"mode\": \"internal\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Execute approved action",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Idempotency-Key",
+                "value": "{{executeKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/execute",
+            "description": "An internal action creates one task. A permitted external action returns dry_run. Repeating execution returns the existing record."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{executeKey}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/execute",
+                "description": "An internal action creates one task. A permitted external action returns dry_run. Repeating execution returns the existing record."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-execution-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"action_id\": \"example-action-id\",\n  \"key\": \"postman-execute-1\",\n  \"status\": \"succeeded\",\n  \"result\": {\n    \"integration\": \"internal\",\n    \"task_id\": \"example-task-id\",\n    \"due_at\": \"2026-11-21T00:00:00.000000+00:00\"\n  }\n}"
+            },
+            {
+              "name": "409 Conflict",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{executeKey}}"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/execute",
+                "description": "An internal action creates one task. A permitted external action returns dry_run. Repeating execution returns the existing record."
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"detail\": \"Action requires approval\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Read action history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/actions/{{actionId}}",
+            "description": "This example shows an action before approval."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/actions/{{actionId}}",
+                "description": "This example shows an action before approval."
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-action-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"plan_id\": \"example-plan-id\",\n  \"status\": \"awaiting_approval\",\n  \"proposal\": {\n    \"type\": \"onboarding_help\",\n    \"owner\": \"success\",\n    \"urgency\": \"normal\",\n    \"rationale\": \"Review onboarding status with the account team and identify any outstanding setup needs.\",\n    \"evidence_ids\": [],\n    \"eligible\": true,\n    \"approval_required\": true,\n    \"consent_required\": false,\n    \"projected_cost\": 0,\n    \"mode\": \"internal\"\n  },\n  \"approvals\": [],\n  \"executions\": [],\n  \"audit\": [],\n  \"tasks\": [],\n  \"outcomes\": []\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject a different proposal (optional)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/actions/{{rejectActionId}}/reject",
+            "description": "Set rejectActionId to an action still awaiting approval. Rejection is terminal.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{approverToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/actions/{{rejectActionId}}/reject",
+                "description": "Set rejectActionId to an action still awaiting approval. Rejection is terminal.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{approverToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-action-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"plan_id\": \"example-plan-id\",\n  \"status\": \"rejected\",\n  \"proposal\": {\n    \"type\": \"onboarding_help\",\n    \"owner\": \"success\",\n    \"urgency\": \"normal\",\n    \"rationale\": \"Review onboarding status with the account team and identify any outstanding setup needs.\",\n    \"evidence_ids\": [],\n    \"eligible\": true,\n    \"approval_required\": true,\n    \"consent_required\": false,\n    \"projected_cost\": 0,\n    \"mode\": \"internal\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Monitor outcomes",
+      "item": [
+        {
+          "name": "List open follow-ups",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/tasks?due_only=false&limit=100&offset=0",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/tasks?due_only=false&limit=100&offset=0",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "[\n  {\n    \"id\": \"example-task-id\",\n    \"tenant_id\": \"demo\",\n    \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"action_id\": \"example-action-id\",\n    \"owner\": \"success\",\n    \"due_at\": \"2026-11-21T00:00:00.000000+00:00\",\n    \"status\": \"open\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Record an outcome",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/outcomes",
+            "description": "Requires a successful internal execution. A resolved outcome closes the follow-up task.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resolution\": \"resolved\",\n  \"observed_churn\": false,\n  \"response\": \"accepted\",\n  \"notes\": \"Example outcome\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{baseUrl}}/api/v1/actions/{{actionId}}/outcomes",
+                "description": "Requires a successful internal execution. A resolved outcome closes the follow-up task.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"resolution\": \"resolved\",\n  \"observed_churn\": false,\n  \"response\": \"accepted\",\n  \"notes\": \"Example outcome\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"id\": \"example-outcome-id\",\n  \"tenant_id\": \"demo\",\n  \"created_at\": \"2026-11-21T00:00:00.000000+00:00\",\n  \"action_id\": \"example-action-id\",\n  \"actor\": \"demo-operator\",\n  \"observation\": {\n    \"resolution\": \"resolved\",\n    \"observed_churn\": false,\n    \"response\": \"accepted\",\n    \"notes\": \"Example outcome\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Analytics overview",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/analytics/overview",
+            "description": ""
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/analytics/overview",
+                "description": ""
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "_postman_previewlanguage": "json",
+              "body": "{\n  \"latest_predictions\": {\n    \"churn\": 1,\n    \"stay\": 2\n  },\n  \"outcome_observations\": {\n    \"churn\": 0,\n    \"stay\": 1,\n    \"unknown\": 0\n  },\n  \"incremental_retention\": null\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

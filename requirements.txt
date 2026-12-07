@@ -1,0 +1,18 @@
+alembic==1.14.0
+defusedxml==0.7.1
+fastapi==0.115.5
+httpx==0.28.1
+joblib==1.5.1
+numpy==1.26.4
+openpyxl==3.1.5
+pandas==2.2.2
+psycopg2-binary==2.9.9
+pydantic==2.10.3
+python-multipart==0.0.17
+scikit-learn==1.5.0
+SQLAlchemy==2.0.36
+uvicorn==0.32.1
+# Use the official CPU-only wheels on Linux. The API runs inference on CPU.
+xgboost @ https://files.pythonhosted.org/packages/5e/30/b4b1c071964acefeda3faade5b86e1bf2f428c5713404b212941942e835d/xgboost-2.1.0-py3-none-manylinux2014_x86_64.whl#sha256=43b16205689249d7509daf7a6ab00ad0e6c570b3a9c263cb32b26e39d9477bb3 ; sys_platform == "linux" and platform_machine == "x86_64"
+xgboost @ https://files.pythonhosted.org/packages/ed/81/7585f6e4ccf95c14ae18d8d7aeff317c48775a7576ea05c7441e0360a5ab/xgboost-2.1.0-py3-none-manylinux2014_aarch64.whl#sha256=73673c9bb85927db7fe2e3aed6df6d35dba708cfd6767cc63d4ea11dda2dede5 ; sys_platform == "linux" and platform_machine == "aarch64"
+xgboost==2.1.0 ; sys_platform != "linux" or (platform_machine != "x86_64" and platform_machine != "aarch64")

@@ -1,0 +1,5 @@
+customerID,Contract,tenure,InternetService,MonthlyCharges,OnlineSecurity,TotalCharges,MultipleLines,PaymentMethod,TechSupport,PaperlessBilling
+CUST-001,Month-to-month,3,Fiber optic,89.5,No,268.5,Yes,Electronic check,No,Yes
+CUST-002,One year,24,DSL,45,Yes,1080,No,Mailed check,Yes,No
+CUST-003,Two year,40,DSL,55,Yes,,No,Mailed check,Yes,No
+CUST-INVALID,Weekly,3,Fiber optic,89.5,No,268.5,Yes,Electronic check,No,Yes

@@ -1,0 +1,8 @@
+**
+!backend/
+!backend/**
+**/__pycache__/
+!models/
+!models/churn_candidate.pkl
+!requirements.txt
+!alembic.ini
